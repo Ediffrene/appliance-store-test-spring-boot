@@ -27,19 +27,9 @@ public class Orders {
     @JoinColumn(name = "client_id")
     private Client client;
 
-//    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private Set<OrderRow> orderRowSet = new HashSet<>();
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "order_id")
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderRow> orderRowSet = new HashSet<>();
 
     private Boolean approved;
-
-    //temp
-    public BigDecimal getAmount() {
-        return orderRowSet.stream()
-                .map(row -> row.getAmount().multiply(new BigDecimal(row.getNumber())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
 
 }

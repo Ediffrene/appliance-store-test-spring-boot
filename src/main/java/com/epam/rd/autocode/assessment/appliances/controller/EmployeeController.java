@@ -1,7 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
-
-import com.epam.rd.autocode.assessment.appliances.model.Employee;
+import com.epam.rd.autocode.assessment.appliances.dto.EmployeeDTO;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,19 +27,19 @@ public class EmployeeController {
 
     @GetMapping("/add")
     public String addEmployeePage(Model model) {
-        model.addAttribute("employee", new Employee());
+        model.addAttribute("employee", new EmployeeDTO());
         return "employee/newEmployee";
     }
 
     @PostMapping("/add-employee")
-    public String addEmployee(Employee employee) {
-        employeeService.hireEmployee(employee);
+    public String addEmployee(EmployeeDTO employee, String password) {
+        employeeService.hireEmployee(employee, password);
         return "redirect:/employees";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteEmployee(@PathVariable Long id) {
-        Employee employee = employeeService.getEmployee(id);
+        EmployeeDTO employee = employeeService.getEmployee(id);
         employeeService.fireEmployee(employee);
         return "redirect:/employees";
     }

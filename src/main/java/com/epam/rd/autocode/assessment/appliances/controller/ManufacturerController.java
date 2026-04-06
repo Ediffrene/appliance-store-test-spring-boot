@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
-import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
+import com.epam.rd.autocode.assessment.appliances.dto.ManufacturerDTO;
 import com.epam.rd.autocode.assessment.appliances.service.ManufacturerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,19 +26,19 @@ public class ManufacturerController {
 
     @GetMapping("/add")
     public String addManufacturerPage(Model model) {
-        model.addAttribute("manufacturer", new Manufacturer());
+        model.addAttribute("manufacturer", new ManufacturerDTO());
         return "manufacture/newManufacturer";
     }
 
     @PostMapping("/add-manufacturer")
-    public String addManufacturer(Manufacturer manufacturer) {
+    public String addManufacturer(ManufacturerDTO manufacturer) {
         manufacturerService.createManufacturer(manufacturer);
         return "redirect:/manufacturers";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteManufacturer(@PathVariable Long id) {
-        Manufacturer manufacturer = manufacturerService.getManufacturer(id);
+        ManufacturerDTO manufacturer = manufacturerService.getManufacturer(id);
         manufacturerService.removeManufacturer(manufacturer);
         return "redirect:/manufacturers";
     }

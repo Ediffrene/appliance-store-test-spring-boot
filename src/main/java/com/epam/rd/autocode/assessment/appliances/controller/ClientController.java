@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
-import com.epam.rd.autocode.assessment.appliances.model.Client;
+import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,19 +27,19 @@ public class ClientController {
 
     @GetMapping("/add")
     public String addClientPage(Model model) {
-        model.addAttribute("client", new Client());
+        model.addAttribute("client", new ClientDTO());
         return "client/newClient";
     }
 
     @PostMapping("/add-client")
-    public String addClient(Client client) {
-        clientService.registerClient(client);
+    public String addClient(ClientDTO client, String password, String card) {
+        clientService.registerClient(client, password, card);
         return "redirect:/clients";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteClient(@PathVariable Long id) {
-        Client client = clientService.getClientById(id);
+        ClientDTO client = clientService.getClientById(id);
         clientService.removeClient(client);
         return "redirect:/clients";
     }

@@ -1,8 +1,8 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
-import com.epam.rd.autocode.assessment.appliances.model.OrderRow;
-import com.epam.rd.autocode.assessment.appliances.model.Orders;
+import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
+import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
+import com.epam.rd.autocode.assessment.appliances.dto.OrderRowDTO;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
@@ -40,31 +40,31 @@ public class OrdersController {
 
     @GetMapping("/add")
     public String addOrderPage(Model model) {
-        model.addAttribute("order", new Orders());
+        model.addAttribute("order", new OrderDTO());
         model.addAttribute("clients", clientService.getAllClient());
         model.addAttribute("employees", employeeService.getAllEmployee());
         return "order/newOrder";
     }
 
     @PostMapping("/add-order")
-    public String addOrder(Orders order) {
+    public String addOrder(OrderDTO order) {
         orderService.placeOrder(order);
         return "redirect:/orders";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteOrder(@PathVariable Long id) {
-        Orders order = orderService.getOrderById(id);
+        OrderDTO order = orderService.getOrderById(id);
         orderService.cancelOrder(order);
         return "redirect:/orders";
     }
 
     @GetMapping("/{id}/edit")
     public String editOrder(@PathVariable Long id, Model model) {
-        Orders order = orderService.getOrderById(id);
+        OrderDTO order = orderService.getOrderById(id);
 
         model.addAttribute("order", order);
-        model.addAttribute("rows", order.getOrderRowSet());
+        model.addAttribute("rows", order.getOrderRows());
 
         return "order/editOrder";
     }
@@ -82,11 +82,12 @@ public class OrdersController {
                                @RequestParam Long numbers,
                                @RequestParam Double price) {
 
-        Orders order = orderService.getOrderById(ordersId);
-        Appliance appliance = applianceService.getApplianceById(applianceId);
+        OrderDTO order = orderService.getOrderById(ordersId);
+        ApplianceDTO appliance = applianceService.getApplianceById(applianceId);
 
-        OrderRow row = new OrderRow();
-        row.setAppliance(appliance);
+        OrderRowDTO row = new OrderRowDTO();
+        row.setApplianceId(appliance.getId());
+        row.setApplianceName(appliance.getName());
         row.setNumber(numbers);
         row.setAmount(BigDecimal.valueOf(price * numbers));
 
@@ -95,17 +96,16 @@ public class OrdersController {
         return "redirect:/orders/" + ordersId + "/edit";
     }
 
-    // ✔ approve
     @GetMapping("/{id}/approved")
     public String approveOrder(@PathVariable Long id) {
-        Orders order = orderService.getOrderById(id);
+        OrderDTO order = orderService.getOrderById(id);
         orderService.approveOrder(order);
         return "redirect:/orders";
     }
 
     @GetMapping("/{id}/unapproved")
     public String unapproveOrder(@PathVariable Long id) {
-        Orders order = orderService.getOrderById(id);
+        OrderDTO order = orderService.getOrderById(id);
         order.setApproved(false);
         orderService.updateOrder(order);
         return "redirect:/orders";

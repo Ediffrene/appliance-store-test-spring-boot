@@ -1,23 +1,23 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
+import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.model.Category;
-import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
+import com.epam.rd.autocode.assessment.appliances.dto.ManufacturerDTO;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 
 import java.util.List;
 
 public interface ApplianceService {
 
-    void addAppliance(Appliance appliance);
-    void updateApplianceDetails(Appliance appliance);
-    void removeAppliance(Appliance appliance);
-    Appliance getApplianceById (Long id);
-    List<Appliance> getAllAppliance ();
-    List<Appliance> searchByModel(String model);
-    List<Appliance> searchByCategory(Category category);
-    List<Appliance> searchByPowerType(PowerType powerType);
-    List<Appliance> searchByManufacturer(Manufacturer manufacturer);
-    List<Appliance> searchByNamePart(String partOfName);
+    void addAppliance(ApplianceDTO appliance);
+    void updateApplianceDetails(ApplianceDTO appliance);
+    void removeAppliance(ApplianceDTO appliance);
+    ApplianceDTO getApplianceById (Long id);
+    List<ApplianceDTO> getAllAppliance ();
+    List<ApplianceDTO> searchByModel(String model);
+    List<ApplianceDTO> searchByCategory(Category category);
+    List<ApplianceDTO> searchByPowerType(PowerType powerType);
+    List<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer);
+    List<ApplianceDTO> searchByNamePart(String partOfName);
 
 }

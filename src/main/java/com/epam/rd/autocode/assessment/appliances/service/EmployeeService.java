@@ -1,15 +1,15 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
-import com.epam.rd.autocode.assessment.appliances.model.Employee;
+import com.epam.rd.autocode.assessment.appliances.dto.EmployeeDTO;
 
 import java.util.List;
 
 public interface EmployeeService {
 
-    void hireEmployee(Employee employee);
-    void updateEmployeeDetails(Employee employee);
-    void fireEmployee(Employee employee);
-    Employee getEmployee (Long id);
+    void hireEmployee(EmployeeDTO employee, String password);
+    void updateEmployeeDetails(EmployeeDTO employee);
+    void fireEmployee(EmployeeDTO employee);
+    EmployeeDTO getEmployee (Long id);
 
-    List<Employee> getAllEmployee();
+    List<EmployeeDTO> getAllEmployee();
 }

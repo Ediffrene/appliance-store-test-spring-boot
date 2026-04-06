@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
+import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.model.Category;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
@@ -31,7 +31,7 @@ public class ApplianceController {
 
     @GetMapping("/add")
     public String addAppliancePage(Model model) {
-        model.addAttribute("appliance", new Appliance());
+        model.addAttribute("appliance", new ApplianceDTO());
         model.addAttribute("categories", Category.values());
         model.addAttribute("manufacturers", manufacturerService.getAllManufacturer());
         model.addAttribute("powerTypes", PowerType.values());
@@ -39,14 +39,14 @@ public class ApplianceController {
     }
 
     @PostMapping("/add-appliance")
-    public String addAppliance(Appliance appliance) {
+    public String addAppliance(ApplianceDTO appliance) {
         applianceService.addAppliance(appliance);
         return "redirect:/appliances";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteAppliance(@PathVariable Long id) {
-        Appliance appliance = applianceService.getApplianceById(id);
+        ApplianceDTO appliance = applianceService.getApplianceById(id);
         applianceService.removeAppliance(appliance);
         return "redirect:/appliances";
     }
