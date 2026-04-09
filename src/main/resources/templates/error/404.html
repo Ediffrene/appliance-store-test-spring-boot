@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>404</title>
+</head>
+<body>
+<h1 th:text="#{error.404.title}">Not Found</h1>
+<p th:text="${errorMessage}"></p>
+<a href="/" th:text="#{back.home}">Home</a>
+</body>
+</html>

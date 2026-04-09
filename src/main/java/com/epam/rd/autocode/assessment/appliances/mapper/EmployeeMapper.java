@@ -18,7 +18,4 @@ public interface EmployeeMapper {
                 .build();
     }
 
-    default void addSecuredFields(Employee employee, String password){
-        employee.setPassword(password);
-    }
 }

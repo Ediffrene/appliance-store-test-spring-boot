@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.mapper;
 
 import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
+import com.epam.rd.autocode.assessment.appliances.exception.ValidationException;
 import com.epam.rd.autocode.assessment.appliances.model.Appliance;
 import com.epam.rd.autocode.assessment.appliances.model.Category;
 import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
@@ -34,7 +35,7 @@ public interface ApplianceMapper {
         try {
             return Category.valueOf(value.toUpperCase());
         } catch (Exception e) {
-            throw new RuntimeException("Invalid category: " + value);
+            throw new ValidationException("powerType.invalid", value);
         }
     }
 
@@ -42,7 +43,7 @@ public interface ApplianceMapper {
         try {
             return PowerType.valueOf(value.toUpperCase());
         } catch (Exception e) {
-            throw new RuntimeException("Invalid power type: " + value);
+            throw new ValidationException("powerType.invalid", value);
         }
     }
 

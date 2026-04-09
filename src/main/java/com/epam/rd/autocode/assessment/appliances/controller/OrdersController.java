@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.aspect.Loggable;
 import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderRowDTO;
@@ -7,14 +8,17 @@ import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 
 @Controller
 @RequestMapping("/orders")
+@Validated
 public class OrdersController {
 
     private final OrderService orderService;
@@ -32,12 +36,14 @@ public class OrdersController {
         this.applianceService = applianceService;
     }
 
+    @Loggable
     @GetMapping
     public String getOrders(Model model) {
         model.addAttribute("orders", orderService.getAllOrders());
         return "order/orders";
     }
 
+    @Loggable
     @GetMapping("/add")
     public String addOrderPage(Model model) {
         model.addAttribute("order", new OrderDTO());
@@ -46,12 +52,14 @@ public class OrdersController {
         return "order/newOrder";
     }
 
+    @Loggable
     @PostMapping("/add-order")
     public String addOrder(OrderDTO order) {
         orderService.placeOrder(order);
         return "redirect:/orders";
     }
 
+    @Loggable
     @GetMapping("/{id}/delete")
     public String deleteOrder(@PathVariable Long id) {
         OrderDTO order = orderService.getOrderById(id);
@@ -59,6 +67,7 @@ public class OrdersController {
         return "redirect:/orders";
     }
 
+    @Loggable
     @GetMapping("/{id}/edit")
     public String editOrder(@PathVariable Long id, Model model) {
         OrderDTO order = orderService.getOrderById(id);
@@ -69,6 +78,7 @@ public class OrdersController {
         return "order/editOrder";
     }
 
+    @Loggable
     @GetMapping("/{id}/choice-appliance")
     public String chooseAppliance(@PathVariable Long id, Model model) {
         model.addAttribute("ordersId", id);
@@ -76,6 +86,7 @@ public class OrdersController {
         return "order/choiceAppliance";
     }
 
+    @Loggable
     @PostMapping("/{id}/add-into-order")
     public String addIntoOrder(@RequestParam Long ordersId,
                                @RequestParam Long applianceId,
@@ -96,6 +107,8 @@ public class OrdersController {
         return "redirect:/orders/" + ordersId + "/edit";
     }
 
+    @Loggable
+    @Secured({"ROLE_AD", "ROLE_EM"})
     @GetMapping("/{id}/approved")
     public String approveOrder(@PathVariable Long id) {
         OrderDTO order = orderService.getOrderById(id);
@@ -103,6 +116,7 @@ public class OrdersController {
         return "redirect:/orders";
     }
 
+    @Loggable
     @GetMapping("/{id}/unapproved")
     public String unapproveOrder(@PathVariable Long id) {
         OrderDTO order = orderService.getOrderById(id);
