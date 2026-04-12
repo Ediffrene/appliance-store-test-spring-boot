@@ -1,53 +1,406 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
-    <!-- Latest compiled and minified CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Title</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="#{appliance.title.list}">Appliances</title>
 </head>
 <body>
-<header>
-    <div th:insert="~{menunavy::navy}"></div>
-</header>
-<main>
-    <h1 th:text="#{appliance.header.list}">Appliances list</h1>
-    <table class="table table-hover">
-        <thead>
-        <tr class="table-dark">
-            <th th:text="#{object.appliance.id}"></th>
-            <th th:text="#{object.appliance.name}"></th>
-            <th th:text="#{object.appliance.category}"></th>
-            <th th:text="#{object.appliance.model}"></th>
-            <th th:text="#{object.appliance.manufacturer}"></th>
-            <th th:text="#{object.appliance.powerType}"></th>
-            <th th:text="#{object.appliance.characteristic}"></th>
-            <th th:text="#{object.appliance.description}"></th>
-            <th th:text="#{object.appliance.power}"></th>
-            <th>Price</th>
+<div th:insert="~{menunavy::navy}"></div>
+<div class="container mt-4">
+    <h2 class="mb-3" th:text="#{appliance.header.list}">Appliances</h2>
+    <div class="card mb-3 p-3">
+        <form th:action="@{/appliances/search/model}" method="get" class="d-flex gap-2 mb-2">
+            <input type="text" name="model" class="form-control"
+                   th:placeholder="#{appliance.search.model}"
+                   th:value="${model}">
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button class="btn btn-primary" th:text="#{appliance.search}">Search</button>
+        </form>
+        <form th:action="@{/appliances/search/category}" method="get" class="d-flex gap-2 mb-2">
+            <select name="category" class="form-select">
+                <option value="" th:text="#{appliance.search.category}"></option>
+                <option th:each="c : ${T(com.epam.rd.autocode.assessment.appliances.model.Category).values()}"
+                        th:value="${c}"
+                        th:text="${c.name()}"
+                        th:selected="${c} == ${category}">
+                </option>
+            </select>
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button class="btn btn-primary" th:text="#{appliance.search}">Search</button>
+        </form>
+        <form th:action="@{/appliances/search/manufacturer}" method="get" class="d-flex gap-2 mb-2">
+            <select name="manufacturerId" class="form-select">
+                <option value="" th:text="#{appliance.search.manufacturer}"></option>
+                <option th:each="m : ${manufacturers}"
+                        th:value="${m.id}"
+                        th:text="${m.name}"
+                        th:selected="${m.id} == ${manufacturerId}">
+                </option>
+            </select>
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button class="btn btn-primary" th:text="#{appliance.search}">Search</button>
+        </form>
+        <form th:action="@{/appliances/search/power}" method="get" class="d-flex gap-2 mb-2">
+            <select name="powerType" class="form-select">
+                <option value="" th:text="#{appliance.search.power}"></option>
+                <option th:each="p : ${T(com.epam.rd.autocode.assessment.appliances.model.PowerType).values()}"
+                        th:value="${p}"
+                        th:text="${p.name()}"
+                        th:selected="${p} == ${powerType}">
+                </option>
+            </select>
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button class="btn btn-primary" th:text="#{appliance.search}">Search</button>
+        </form>
+        <form th:action="@{/appliances/search/name}" method="get" class="d-flex gap-2">
+            <input type="text" name="namePart" class="form-control"
+                   th:placeholder="#{appliance.search.name}"
+                   th:value="${namePart}">
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button class="btn btn-primary" th:text="#{appliance.search}">Search</button>
+        </form>
+        <div class="mt-2">
+            <a th:href="@{/appliances}" class="btn btn-secondary"
+               th:text="#{appliance.reset}">Reset</a>
+        </div>
+    </div>
+    <form method="get" th:action="@{${searchUrl != null ? searchUrl : '/appliances'}}" class="mb-3 d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="0"/>
+        <input type="hidden" name="sort" th:value="${sort}"/>
+        <input type="hidden" name="model" th:value="${modelValue}"/>
+        <input type="hidden" name="category" th:value="${category}"/>
+        <input type="hidden" name="manufacturerId" th:value="${manufacturerId}"/>
+        <input type="hidden" name="powerType" th:value="${powerType}"/>
+        <input type="hidden" name="namePart" th:value="${namePart}"/>
+        <label class="form-label mb-0" th:text="#{appliance.items.per.page}">
+            Items per page
+        </label>
+
+        <select name="size" class="form-select w-auto" onchange="this.form.submit()">
+            <option th:selected="${size == 5}" value="5">5</option>
+            <option th:selected="${size == 10}" value="10">10</option>
+            <option th:selected="${size == 25}" value="25">25</option>
+            <option th:selected="${size == 50}" value="50">50</option>
+            <option th:selected="${size == 100}" value="100">100</option>
+        </select>
+    </form>
+    <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+        <tr>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                    page=0,
+                    size=${size},
+                    sort=${sort == 'id,asc' ? 'id,desc' : 'id,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.id}">ID</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'id,asc'} ? 'fa-arrow-up' :
+                       (${sort == 'id,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                    page=0,
+                    size=${size},
+                    sort=${sort == 'name,asc' ? 'name,desc' : 'name,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.name}">Name</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'name,asc'} ? 'fa-arrow-up' :
+                       (${sort == 'name,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'category,asc' ? 'category,desc' : 'category,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.category}">Category</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'category,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'category,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'model,asc' ? 'model,desc' : 'model,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.model}">Model</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'model,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'model,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                    page=0,
+                    size=${size},
+                    sort=${sort == 'manufacturer.name,asc' ? 'manufacturer.name,desc' : 'manufacturer.name,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.manufacturer}">Manufacturer</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'manufacturer.name,asc'} ? 'fa-arrow-up' :
+                       (${sort == 'manufacturer.name,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'powerType,asc' ? 'powerType,desc' : 'powerType,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.powerType}">Power type</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'powerType,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'powerType,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'characteristic,asc' ? 'characteristic,desc' : 'characteristic,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.characteristic}">Characteristic</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'characteristic,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'characteristic,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'description,asc' ? 'description,desc' : 'description,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.description}">Description</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'description,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'description,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'power,asc' ? 'power,desc' : 'power,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.power}">Power</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'power,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'power,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                        page=0,
+                        size=${size},
+                        sort=${sort == 'price,asc' ? 'price,desc' : 'price,asc'},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                    )}" class="text-white text-decoration-none">
+                    <span th:text="#{object.appliance.price}">Price</span>
+                    <i class="fa"
+                       th:classappend="${sort == 'price,asc'} ? 'fa-arrow-up' :
+                        (${sort == 'price,desc'} ? 'fa-arrow-down' : 'fa-sort')">
+                    </i>
+                </a>
+            </th>
+            <th sec:authorize="isAuthenticated()" th:text="#{object.operation}">
+                Operation
+            </th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="appliance: ${appliances}">
-            <td><span class="float-end" th:text="${appliance.id}"/></td>
-            <td th:text="${appliance.name}"/>
-            <td><span class="float-end" th:text="${appliance.category}"/></td>
-            <td th:text="${appliance.model}"/>
-            <td><span class="float-end" th:text="${appliance.manufacturer.getName()}"/></td>
-            <td th:text="${appliance.powerType}"/>
-            <td th:text="${appliance.characteristic}"/>
-            <td th:text="${appliance.description}"/>
-            <td><span class="float-end" th:text="${appliance.power}"/></td>
-            <td><span class="float-end" th:text="${appliance.price}"/></td>
+        <tr th:each="appliance : ${appliances}">
+            <td th:text="${appliance.id}"></td>
+            <td th:text="${appliance.name}"></td>
+            <td th:text="${appliance.category}"></td>
+            <td th:text="${appliance.model}"></td>
+            <td th:text="${appliance.manufacturerName}"></td>
+            <td th:text="${appliance.powerType}"></td>
+            <td th:text="${appliance.characteristic}"></td>
+            <td th:text="${appliance.description}"></td>
+            <td th:text="${appliance.power}"></td>
+            <td th:text="${appliance.price}"></td>
+            <td sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasAnyRole('AD','EM')"
+                   th:href="@{/appliances/{id}/edit(id=${appliance.id})}"
+                   class="btn btn-warning btn-sm">
+                    <i class="fa fa-pencil"></i>
+                    <span th:text="#{appliance.edit}">Edit</span>
+                </a>
+                <a sec:authorize="hasAnyRole('AD','EM')"
+                   th:href="@{/appliances/{id}/delete(id=${appliance.id})}"
+                   class="btn btn-danger btn-sm"
+                   th:onclick="|return confirm('#{appliance.delete.confirm}')|">
+                    <i class="fa fa-trash"></i>
+                    <span th:text="#{appliance.delete}">Delete</span>
+                </a>
+                <button type="button"
+                        sec:authorize="hasRole('CL')"
+                        class="btn btn-success btn-sm"
+                        th:attr="data-id=${appliance.id}"
+                        onclick="addToCart(this)">
+                    <i class="fa fa-shopping-cart"></i>
+                    <span th:text="#{appliance.add.to.cart}">Add to cart</span>
+                </button>
+            </td>
         </tr>
-
         </tbody>
     </table>
-    <a th:href="@{appliances/add}" class="btn btn-primary" th:text="#{appliance.btn.new}">New appliance</a>
-</main>
+    <nav th:if="${totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                       page=${currentPage - 1},
+                       size=${size},
+                       sort=${sort},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                   )}"
+                   th:text="#{client.pagination.prev}">
+                </a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:text="${i + 1}"
+                   th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                       page=${i},
+                       size=${size},
+                       sort=${sort},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                   )}">
+                </a>
+            </li>
+            <li class="page-item"
+                th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${searchUrl != null ? searchUrl : '/appliances'}(
+                       page=${currentPage + 1},
+                       size=${size},
+                       sort=${sort},
+                       model=${modelValue},
+                       category=${category},
+                       manufacturerId=${manufacturerId},
+                       powerType=${powerType},
+                       namePart=${namePart}
+                   )}"
+                   th:text="#{client.pagination.next}">
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <a sec:authorize="hasAnyRole('AD','EM')"
+       th:href="@{/appliances/add}"
+       class="btn btn-primary mt-3"
+       th:text="#{appliance.btn.new}">
+        New appliance
+    </a>
+</div>
 <div th:insert="~{footer::footer}"></div>
 </body>
+<script>
+    function addToCart(btn) {
+        const id = btn.getAttribute("data-id");
+
+        const token = document.querySelector("meta[name='_csrf']").content;
+        const header = document.querySelector("meta[name='_csrf_header']").content;
+
+        fetch(`/orders/add/${id}`, {
+            method: "POST",
+            headers: {
+                [header]: token
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                alert("Error adding to cart");
+            }
+        })
+        .catch(err => console.error(err));
+    }
+</script>
 </html>

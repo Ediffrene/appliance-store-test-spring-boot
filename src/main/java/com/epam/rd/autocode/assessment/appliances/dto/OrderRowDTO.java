@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.dto;
 
+import com.epam.rd.autocode.assessment.appliances.model.Orders;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,4 +24,5 @@ public class OrderRowDTO {
     @NotNull(message = "{orderRow.amount.notnull}")
     @DecimalMin(value = "0.0", inclusive = false, message = "{orderRow.amount.min}")
     private BigDecimal amount;
+    private Long orderId;
 }

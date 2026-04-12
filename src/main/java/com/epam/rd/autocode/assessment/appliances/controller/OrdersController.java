@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
 import com.epam.rd.autocode.assessment.appliances.aspect.Loggable;
+import com.epam.rd.autocode.assessment.appliances.config.CustomUserDetails;
 import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderRowDTO;
@@ -8,13 +9,20 @@ import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/orders")
@@ -22,40 +30,69 @@ import java.math.BigDecimal;
 public class OrdersController {
 
     private final OrderService orderService;
-    private final ClientService clientService;
     private final EmployeeService employeeService;
-    private final ApplianceService applianceService;
 
     public OrdersController(OrderService orderService,
-                            ClientService clientService,
-                            EmployeeService employeeService,
-                            ApplianceService applianceService) {
+                            EmployeeService employeeService) {
         this.orderService = orderService;
-        this.clientService = clientService;
         this.employeeService = employeeService;
-        this.applianceService = applianceService;
     }
 
     @Loggable
     @GetMapping
-    public String getOrders(Model model) {
-        model.addAttribute("orders", orderService.getAllOrders());
+    public String getOrders(@AuthenticationPrincipal CustomUserDetails user,
+                            @RequestParam(required = false) String filter,
+                            @RequestParam(defaultValue = "0") int page,
+                            @RequestParam(defaultValue = "10") int size,
+                            @RequestParam(defaultValue = "id,asc") String sort,
+                            Model model) {
+
+        if (filter == null) {
+            filter = getDefaultFilter(user);
+        }
+
+        Long userId = user.getEmployeeId() == null ? user.getClientId() : user.getEmployeeId();
+
+        Page<OrderDTO> ordersPage = orderService.getAllOrders(page, size, sort, userId, filter);
+        model.addAttribute("orders", ordersPage.getContent());
+        model.addAttribute("ordersPage", ordersPage);
+        model.addAttribute("employees", employeeService.getAllEmployee());
+
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", ordersPage.getTotalPages());
+        model.addAttribute("size", size);
+        model.addAttribute("sort", sort);
+        model.addAttribute("currentEmployeeId", user.getEmployeeId());
         return "order/orders";
     }
 
     @Loggable
-    @GetMapping("/add")
-    public String addOrderPage(Model model) {
-        model.addAttribute("order", new OrderDTO());
-        model.addAttribute("clients", clientService.getAllClient());
-        model.addAttribute("employees", employeeService.getAllEmployee());
-        return "order/newOrder";
+    @Secured({"ROLE_AD", "ROLE_EM"})
+    @GetMapping("/{id}/approve")
+    public String approveOrder(@AuthenticationPrincipal CustomUserDetails user,
+                               @PathVariable Long id) {
+        orderService.approveOrder(id, user.getEmployeeId());
+
+        return "redirect:/orders";
     }
 
     @Loggable
-    @PostMapping("/add-order")
-    public String addOrder(OrderDTO order) {
-        orderService.placeOrder(order);
+    @Secured({"ROLE_AD", "ROLE_EM"})
+    @GetMapping("/{id}/take")
+    public String takeOrder(@AuthenticationPrincipal CustomUserDetails user,
+                               @PathVariable Long id) {
+        orderService.takeOrder(id, user.getEmployeeId());
+
+        return "redirect:/orders";
+    }
+
+    @Loggable
+    @Secured("ROLE_AD")
+    @GetMapping("/{id}/assign")
+    public String assignOrder(@RequestParam(required = true) Long employeeId,
+                            @PathVariable Long id) {
+        orderService.takeOrder(id, employeeId);
+
         return "redirect:/orders";
     }
 
@@ -68,61 +105,88 @@ public class OrdersController {
     }
 
     @Loggable
-    @GetMapping("/{id}/edit")
-    public String editOrder(@PathVariable Long id, Model model) {
+    @GetMapping("/{id}")
+    public String editOrder(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "view") String mode,
+            Model model
+    ) {
         OrderDTO order = orderService.getOrderById(id);
-
         model.addAttribute("order", order);
-        model.addAttribute("rows", order.getOrderRows());
+        model.addAttribute("mode", mode);
 
         return "order/editOrder";
     }
 
     @Loggable
-    @GetMapping("/{id}/choice-appliance")
-    public String chooseAppliance(@PathVariable Long id, Model model) {
-        model.addAttribute("ordersId", id);
-        model.addAttribute("appliances", applianceService.getAllAppliance());
-        return "order/choiceAppliance";
+    @Secured("ROLE_CL")
+    @PostMapping("/add/{applianceId}")
+    public String addToCart(@PathVariable Long applianceId) {
+        Long clientId = getCurrentClientId();
+        orderService.addToCart(clientId, applianceId);
+
+        return "redirect:/appliances";
     }
 
     @Loggable
-    @PostMapping("/{id}/add-into-order")
-    public String addIntoOrder(@RequestParam Long ordersId,
-                               @RequestParam Long applianceId,
-                               @RequestParam Long numbers,
-                               @RequestParam Double price) {
+    @Secured("ROLE_CL")
+    @PostMapping("/{id}/buy")
+    public String buyOrder(@PathVariable Long id) {
+        orderService.buyOrder(id);
 
-        OrderDTO order = orderService.getOrderById(ordersId);
-        ApplianceDTO appliance = applianceService.getApplianceById(applianceId);
-
-        OrderRowDTO row = new OrderRowDTO();
-        row.setApplianceId(appliance.getId());
-        row.setApplianceName(appliance.getName());
-        row.setNumber(numbers);
-        row.setAmount(BigDecimal.valueOf(price * numbers));
-
-        orderService.addApplianceToOrder(order, row);
-
-        return "redirect:/orders/" + ordersId + "/edit";
+        return "redirect:/orders/" + id + "?mode=view";
     }
 
     @Loggable
-    @Secured({"ROLE_AD", "ROLE_EM"})
-    @GetMapping("/{id}/approved")
-    public String approveOrder(@PathVariable Long id) {
+    @PostMapping("/{id}/update")
+    public String updateOrder(
+            @PathVariable Long id,
+            @RequestParam Map<String, String> params
+    ) {
         OrderDTO order = orderService.getOrderById(id);
-        orderService.approveOrder(order);
-        return "redirect:/orders";
+
+        for (OrderRowDTO row : order.getOrderRows()) {
+            String key = "numbers[" + row.getId() + "]";
+
+            if (params.containsKey(key)) {
+                Long number = Long.parseLong(params.get(key));
+                row.setNumber(number);
+
+                orderService.updateOrderItem(row, id);
+            }
+        }
+
+        return "redirect:/orders/" + id + "?mode=view";
     }
 
     @Loggable
-    @GetMapping("/{id}/unapproved")
-    public String unapproveOrder(@PathVariable Long id) {
-        OrderDTO order = orderService.getOrderById(id);
-        order.setApproved(false);
-        orderService.updateOrder(order);
-        return "redirect:/orders";
+    @GetMapping("/{orderId}/row/{rowId}/delete")
+    public String deleteOrderRow(
+            @PathVariable Long orderId,
+            @PathVariable Long rowId
+    ) {
+        orderService.removeApplianceFromOrder(orderId, rowId);
+
+        return "redirect:/orders/" + orderId + "?mode=edit";
+    }
+
+    @Loggable
+    private Long getCurrentClientId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
+        return user.getClientId();
+    }
+
+    @Loggable
+    private String getDefaultFilter(CustomUserDetails user) {
+        return user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(r -> r.equals("ROLE_AD"))
+                ? "all"
+                : user.getAuthorities().stream()
+                .anyMatch(r -> r.getAuthority().equals("ROLE_EM"))
+                ? "my"
+                : "my-cl";
     }
 
 }

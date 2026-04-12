@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.exception;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -10,7 +11,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.List;
 
@@ -60,6 +63,16 @@ public class ViewExceptionHandler {
         return "error/403";
     }
 
+    @ExceptionHandler(ValidationException.class)
+    public String handleValidation(ValidationException ex, Model model, Locale locale) {
+
+        String message = messageSource.getMessage(ex.getMessageKey(), ex.getArgs(), locale);
+
+        model.addAttribute("error", message);
+
+        return "error/validation";
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public String handleValidation(MethodArgumentNotValidException ex, Model model) {
         List<String> errors = ex.getBindingResult()
@@ -83,5 +96,18 @@ public class ViewExceptionHandler {
         log.error("Unhandled exception: {} | Original message: {}", localizedMessage, ex.getMessage(), ex);
 
         return "error/500";
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public String handleNoResource(NoResourceFoundException ex, HttpServletRequest request, Model model) {
+        String uri = request.getRequestURI();
+
+        if (uri.startsWith("/.well-known")) {
+            log.warn("Resource not found: {}", ex.getMessage());
+            return "error/404";
+        }
+        else {
+            return handleNotFound(ex, model);
+        }
     }
 }

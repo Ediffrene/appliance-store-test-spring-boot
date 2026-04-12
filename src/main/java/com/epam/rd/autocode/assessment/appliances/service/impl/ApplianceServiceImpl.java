@@ -11,6 +11,10 @@ import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository
 import com.epam.rd.autocode.assessment.appliances.repository.ManufacturerRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -84,51 +88,64 @@ public class ApplianceServiceImpl implements ApplianceService {
 
     @Loggable
     @Override
-    public List<ApplianceDTO> getAllAppliance() {
-        return applianceRepository.findAll().stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ApplianceDTO> getAllAppliance(int page, int size, String sort) {
+        return applianceRepository.findAll(buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
     }
 
     @Loggable
     @Override
-    public List<ApplianceDTO> searchByModel(String model) {
-        return applianceRepository.findAllByModel(model).stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ApplianceDTO> searchByModel(String model, int page, int size, String sort) {
+        return applianceRepository.findAllByModel(model, buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
     }
 
     @Loggable
     @Override
-    public List<ApplianceDTO> searchByCategory(Category category) {
-        return applianceRepository.findAllByCategory(category).stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ApplianceDTO> searchByCategory(Category category, int page, int size, String sort) {
+        return applianceRepository.findAllByCategory(category, buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
     }
 
     @Loggable
     @Override
-    public List<ApplianceDTO> searchByPowerType(PowerType powerType) {
-        return applianceRepository.findAllByPowerType(powerType).stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ApplianceDTO> searchByPowerType(PowerType powerType, int page, int size, String sort) {
+        return applianceRepository.findAllByPowerType(powerType, buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
+    }
+
+    @Loggable
+    @Override
+    public Page<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer, int page, int size, String sort) {
+        return applianceRepository.findAllByManufacturer(manufacturerMapper.toEntity(manufacturer), buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
     }
 
     @Loggable
     @Override
     public List<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer) {
-        return applianceRepository.findAllByManufacturer(manufacturerMapper.toEntity(manufacturer))
-                .stream()
+        return applianceRepository.findAllByManufacturer(manufacturerMapper.toEntity(manufacturer)).stream()
                 .map(applianceMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Loggable
     @Override
-    public List<ApplianceDTO> searchByNamePart(String partOfName) {
-        return applianceRepository.findByNameContainingIgnoreCase(partOfName).stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ApplianceDTO> searchByNamePart(String partOfName, int page, int size, String sort) {
+        return applianceRepository.findByNameContainingIgnoreCase(partOfName, buildPageable(page, size, sort))
+                .map(applianceMapper::toDto);
+    }
+
+    private Pageable buildPageable(int page, int size, String sort) {
+        String[] parts = sort.split(",");
+        String field = parts[0];
+        String direction = parts.length > 1 ? parts[1] : "asc";
+
+        Sort.Direction dir = direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        return PageRequest.of(page, size, Sort.by(dir, field));
     }
 
 }

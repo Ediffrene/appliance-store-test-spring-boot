@@ -1,11 +1,79 @@
-<form th:action="@{/login}" method="post" xmlns:th="http://www.w3.org/1999/xhtml">
-    <div>
-        <label>Username:</label>
-        <input type="text" name="username"/>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{base}">
+    <div th:fragment="content">
+
+        <div class="container mt-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card shadow-sm p-4">
+
+                        <h3 class="text-center mb-4" th:text="#{login.title}">
+                            Login
+                        </h3>
+
+                        <div th:if="${param.error}" class="alert alert-danger text-center">
+                            <span th:text="#{login.error}">
+                                Invalid username or password
+                            </span>
+                        </div>
+
+                        <div th:if="${param.logout}" class="alert alert-success text-center">
+                            <span th:text="#{login.logout}">
+                                You have been logged out
+                            </span>
+                        </div>
+
+                        <form th:action="@{/login}" method="post">
+
+                            <div class="mb-3">
+                                <label class="form-label" th:text="#{login.username}">
+                                    Username
+                                </label>
+
+                                <input type="text"
+                                       name="username"
+                                       class="form-control"
+                                       th:value="${param.username}" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" th:text="#{login.password}">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit"
+                                        class="btn btn-primary"
+                                        th:text="#{login.submit}">
+                                    Login
+                                </button>
+
+                                <a class="btn btn-outline-secondary"
+                                   th:href="@{/register}"
+                                   th:text="#{login.register}">
+                                    Register
+                                </a>
+
+                                <a class="btn btn-link text-center"
+                                   th:href="@{/}"
+                                   th:text="#{login.home}">
+                                    Home
+                                </a>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
-    <div>
-        <label>Password:</label>
-        <input type="password" name="password"/>
-    </div>
-    <button type="submit">Login</button>
-</form>
+</th:block>
+</html>

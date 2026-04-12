@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{base}">
+    <div th:fragment="content">
+
+        <div class="container mt-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+
+                    <div class="card shadow-sm p-4">
+
+                        <h3 class="text-center mb-4"
+                            th:text="#{login.register}">
+                            Create account
+                        </h3>
+
+                        <form th:action="@{/clients/reg-client}" method="post">
+
+                            <!-- NAME -->
+                            <div class="mb-3">
+                                <label class="form-label"
+                                       th:text="#{object.user.name}">
+                                    Name
+                                </label>
+
+                                <input type="text"
+                                       name="name"
+                                       class="form-control"
+                                       required/>
+                            </div>
+
+                            <!-- EMAIL -->
+                            <div class="mb-3">
+                                <label class="form-label"
+                                       th:text="#{object.user.email}">
+                                    Email
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       required/>
+                            </div>
+
+                            <!-- PASSWORD -->
+                            <div class="mb-3">
+                                <label class="form-label"
+                                       th:text="#{object.user.password}">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       required/>
+                            </div>
+
+                            <!-- CONFIRM PASSWORD -->
+                            <div class="mb-3">
+                                <label class="form-label"
+                                       th:text="#{object.user.confirmpassword}">
+                                    Confirm password
+                                </label>
+
+                                <input type="password"
+                                       name="confirmPassword"
+                                       class="form-control"
+                                       required/>
+                            </div>
+
+                            <!-- CARD -->
+                            <div class="mb-3">
+                                <label class="form-label"
+                                       th:text="#{object.client.card}">
+                                    Card
+                                </label>
+
+                                <input type="text"
+                                       name="card"
+                                       class="form-control"
+                                       required/>
+                            </div>
+
+                            <!-- ERRORS -->
+                            <div class="text-danger"
+                                 th:if="${passwordError}"
+                                 th:text="${passwordError}"></div>
+
+                            <div class="text-danger"
+                                 th:if="${confirmPasswordError}"
+                                 th:text="${confirmPasswordError}"></div>
+
+                            <div class="text-danger"
+                                 th:if="${cardError}"
+                                 th:text="${cardError}"></div>
+
+                            <!-- BUTTONS -->
+                            <div class="d-grid gap-2 mt-3">
+
+                                <button type="submit"
+                                        class="btn btn-primary"
+                                        th:text="#{login.register}">
+                                    Register
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-secondary"
+                                        th:text="#{reset}">
+                                    Reset
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <div class="text-center mt-3">
+
+                            <a th:href="@{/login}"
+                               th:text="#{login.title}">
+                                Login
+                            </a>
+
+                            <br/>
+
+                            <a th:href="@{/}"
+                               th:text="#{login.home}">
+                                Home
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</th:block>
+</html>

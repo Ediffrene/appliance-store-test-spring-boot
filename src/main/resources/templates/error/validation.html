@@ -1,12 +1,18 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
-<head>
-    <meta charset="UTF-8">
-    <title>Validation</title>
-</head>
-<body>
-<h1 th:text="#{error.500.title}">Error</h1>
-<p th:text="${errorMessage}"></p>
-<a href="/" th:text="#{back.home}">Home</a>
-</body>
-</html>
+<th:block th:replace="~{base}" xmlns:th="http://www.w3.org/1999/xhtml">
+    <div th:fragment="content">
+        <div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+            <div class="card shadow-lg text-center p-4" style="max-width: 500px; width: 100%;">
+
+                <h1 class="display-1 text-info">!</h1>
+
+                <h3 th:text="#{error.validation.title}">Validation error</h3>
+
+                <p class="text-muted" th:text="${errorMessage}"></p>
+
+                <a href="/" class="btn btn-primary mt-3" th:text="#{back.home}">
+                    Home
+                </a>
+            </div>
+        </div>
+    </div>
+</th:block>

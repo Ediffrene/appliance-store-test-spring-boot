@@ -8,6 +8,7 @@ public abstract class AppException extends RuntimeException {
     private final Object[] args;
 
     public AppException(String messageKey, Object... args) {
+        super(messageKey);
         this.messageKey = messageKey;
         this.args = args;
     }

@@ -9,6 +9,10 @@ import com.epam.rd.autocode.assessment.appliances.repository.ManufacturerReposit
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ManufacturerService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -66,6 +70,13 @@ public class ManufacturerServiceImpl implements ManufacturerService {
 
     @Loggable
     @Override
+    public Page<ManufacturerDTO> getAllManufacturer(int page, int size, String sort) {
+        return manufacturerRepository.findAll(buildPageable(page, size, sort))
+                .map(manufacturerMapper::toDto);
+    }
+
+    @Loggable
+    @Override
     public List<ManufacturerDTO> getAllManufacturer() {
         return manufacturerRepository.findAll().stream()
                 .map(manufacturerMapper::toDto)
@@ -76,6 +87,18 @@ public class ManufacturerServiceImpl implements ManufacturerService {
     @Override
     public boolean hasAppliances(ManufacturerDTO manufacturer) {
         return !applianceService.searchByManufacturer(manufacturer).isEmpty();
+    }
+
+    private Pageable buildPageable(int page, int size, String sort) {
+        String[] parts = sort.split(",");
+        String field = parts[0];
+        String direction = parts.length > 1 ? parts[1] : "asc";
+
+        Sort.Direction dir = direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        return PageRequest.of(page, size, Sort.by(dir, field));
     }
 
 }

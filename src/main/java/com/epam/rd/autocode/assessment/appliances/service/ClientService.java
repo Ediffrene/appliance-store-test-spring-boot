@@ -1,8 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
 import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 public interface ClientService {
 
@@ -13,5 +12,5 @@ public interface ClientService {
     ClientDTO getClientByEmail (String email);
     boolean existClient (Long id);
 
-    List<ClientDTO> getAllClient();
+    Page<ClientDTO> getAllClient(int page, int size, String sort);
 }

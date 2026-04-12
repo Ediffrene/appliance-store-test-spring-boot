@@ -1,8 +1,9 @@
-INSERT INTO client (name, email, password, card) VALUES ('Mercury','mercury@gmail.com','111','5326-1111');
-INSERT INTO client (name, email, password, card) VALUES ('Venus','venus@gmail.com','222','5326-2222');
-INSERT INTO client (name, email, password, card) VALUES ('Earth','earth@gmail.com','333','5326-3333');
-INSERT INTO client (name, email, password, card) VALUES ('Mars','IamGod@gmail.com','444','5326-4444');
-INSERT INTO client (name, email, password, card) VALUES ('Jupiter','jupiter@gmail.com','55555','5326-5555');
-INSERT INTO client (name, email, password, card) VALUES ('Saturn','saturn@gmail.com','666','5326-6666');
-INSERT INTO client (name, email, password, card) VALUES ('Uranus','uranus@gmail.com','777','5326-7777');
-INSERT INTO client (name, email, password, card) VALUES ('Neptune','neptune@gmail.com','888','5326-8888');
+INSERT INTO client (name, email, password, card) VALUES ('client','client@gmail.com','$2a$10$5OBOA6jMxqUdHjUlD6OD9eGfKo7IBBrES0m2gjhjft6ulQ.EAarqe','5326432153264321');
+INSERT INTO client (name, email, password, card) VALUES ('Mercury','mercury@gmail.com','$2a$10$UgL7yRD1QupSTPaEAHOCZuLxndZiHkbemiiTDDnDYFE7JpnMpTz7m','5326111153261111');
+INSERT INTO client (name, email, password, card) VALUES ('Venus','venus@gmail.com','$2a$10$UbLsL6lb7A.b231GFxa1munqajt5vtC4Hru5JkH2eimouVGl00bDW','5326222253262222');
+INSERT INTO client (name, email, password, card) VALUES ('Earth','earth@gmail.com','$2a$10$nfmfi5lN2GWzgxhdOr1TG.23Ojy0gyu8uEaZLTXyy2Vx7U5E1AGAK','5326333353263333');
+INSERT INTO client (name, email, password, card) VALUES ('Mars','IamGod@gmail.com','$2a$10$lBpR4.Vkl8JWMgFoVVQnMuGQkcwmu5krMVhEgwUNEcvJQTmKbpNWe','5326444453264444');
+INSERT INTO client (name, email, password, card) VALUES ('Jupiter','jupiter@gmail.com','$2a$10$XRhHC3r5fO8TGLEKS4p7suwt5LP844XUkMPsLW50LILtlWTmGpgs2','5326555553265555');
+INSERT INTO client (name, email, password, card) VALUES ('Saturn','saturn@gmail.com','$2a$10$.fYpW7nQR342nQkON1PULOjy9EpBmX0PlTx41MeWFOfvUeHeyf58K','5326666653266666');
+INSERT INTO client (name, email, password, card) VALUES ('Uranus','uranus@gmail.com','$2a$10$RzdjxPHf9/F1zNjy4ZV6punF9N4lut6WNch6KGI8fPwCOBG3X/SI2','5326777753267777');
+INSERT INTO client (name, email, password, card) VALUES ('Neptune','neptune@gmail.com','$2a$10$HUQWwMXS0GiaEUTTdf3y4eXiXNvikefrXTMTUDpRBhsJQEkCt.VRy','5326888853268888');

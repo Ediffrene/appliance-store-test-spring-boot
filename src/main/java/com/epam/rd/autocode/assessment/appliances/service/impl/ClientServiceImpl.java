@@ -10,10 +10,13 @@ import com.epam.rd.autocode.assessment.appliances.model.Client;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -86,10 +89,9 @@ public class ClientServiceImpl implements ClientService {
 
     @Loggable
     @Override
-    public List<ClientDTO> getAllClient() {
-        return clientRepository.findAll().stream()
-                .map(clientMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<ClientDTO> getAllClient(int page, int size, String sort) {
+        return clientRepository.findAll(buildPageable(page, size, sort))
+                .map(clientMapper::toDto);
     }
 
     private void addSecuredFields(Client client, String password, String card){
@@ -99,6 +101,18 @@ public class ClientServiceImpl implements ClientService {
         String hashed = passwordEncoder.encode(password);
         client.setPassword(hashed);
         client.setCard(card);
+    }
+
+    private Pageable buildPageable(int page, int size, String sort) {
+        String[] parts = sort.split(",");
+        String field = parts[0];
+        String direction = parts.length > 1 ? parts[1] : "asc";
+
+        Sort.Direction dir = direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        return PageRequest.of(page, size, Sort.by(dir, field));
     }
 
 }

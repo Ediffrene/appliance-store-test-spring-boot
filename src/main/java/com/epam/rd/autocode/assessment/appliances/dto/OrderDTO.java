@@ -24,6 +24,7 @@ public class OrderDTO {
     private Long clientId;
     private String clientName;
     private Boolean approved;
+    private Boolean paid;
     @NotEmpty(message = "{order.orderRows.notempty}")
     private Set<@Valid OrderRowDTO> orderRows;
     @NotNull(message = "{order.amount.notnull}")

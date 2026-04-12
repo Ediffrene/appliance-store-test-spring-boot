@@ -1,21 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Title</title>
-</head>
-<body>
-<header>
-    <div th:insert="~{menunavy::navy}"></div>
-</header>
-<main>
-    <h1>Main content</h1>
-</main>
-<div th:insert="~{footer::footer}"></div>
-</body>
+<th:block th:replace="~{base}">
+    <div th:fragment="content">
+        <div class="text-center">
+            <img th:src="@{/images/logo.png}"
+                 alt="Shop Logo"
+                 style="max-height: 300px;">
+        </div>
+        <main class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <a th:href="@{/appliances}" class="text-decoration-none dashboard-card-link">
+                        <div class="card text-center shadow-sm dashboard-card-image">
+                            <img th:src="@{/images/appliances.png}" class="card-img-top" alt="appliances">
+                            <div class="overlay">
+                                <h5 th:text="#{appliances.menu.name}"></h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4"
+                     sec:authorize="hasAnyRole('AD','EM','CL')">
+                    <a th:href="@{/orders}" class="text-decoration-none dashboard-card-link">
+                        <div class="card text-center shadow-sm dashboard-card-image">
+                            <img th:src="@{/images/orders.png}" class="card-img-top" alt="orders">
+                            <div class="overlay">
+                                <h5 th:text="#{order.menu.name}"></h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4"
+                     sec:authorize="hasAnyRole('AD','EM')">
+                    <a th:href="@{/clients}" class="text-decoration-none dashboard-card-link">
+                        <div class="card text-center shadow-sm dashboard-card-image">
+                            <img th:src="@{/images/clients.png}" class="card-img-top" alt="clients">
+                            <div class="overlay">
+                                <h5 th:text="#{clients.menu.name}"></h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4"
+                     sec:authorize="hasRole('AD')">
+                    <a th:href="@{/employees}" class="text-decoration-none dashboard-card-link">
+                        <div class="card text-center shadow-sm dashboard-card-image">
+                            <img th:src="@{/images/employees.png}" class="card-img-top" alt="employees">
+                            <div class="overlay">
+                                <h5 th:text="#{employees.menu.name}"></h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4"
+                     sec:authorize="hasAnyRole('AD','EM')">
+                    <a th:href="@{/manufacturers}" class="text-decoration-none dashboard-card-link">
+                        <div class="card text-center shadow-sm dashboard-card-image">
+                            <img th:src="@{/images/manufacturers.png}" class="card-img-top" alt="manufacturers">
+                            <div class="overlay">
+                                <h5 th:text="#{manufacturers.menu.name}"></h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</th:block>
 </html>

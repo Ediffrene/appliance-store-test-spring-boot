@@ -10,6 +10,10 @@ import com.epam.rd.autocode.assessment.appliances.model.Employee;
 import com.epam.rd.autocode.assessment.appliances.repository.EmployeeRepository;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -75,6 +79,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Loggable
     @Override
+    public Page<EmployeeDTO> getAllEmployee(int page, int size, String sort) {
+        return employeeRepository.findAll(buildPageable(page, size, sort))
+                .map(employeeMapper::toDto);
+    }
+
+    @Loggable
+    @Override
     public List<EmployeeDTO> getAllEmployee() {
         return employeeRepository.findAll().stream()
                 .map(employeeMapper::toDto)
@@ -87,6 +98,18 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
         String hashed = passwordEncoder.encode(password);
         employee.setPassword(hashed);
+    }
+
+    private Pageable buildPageable(int page, int size, String sort) {
+        String[] parts = sort.split(",");
+        String field = parts[0];
+        String direction = parts.length > 1 ? parts[1] : "asc";
+
+        Sort.Direction dir = direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        return PageRequest.of(page, size, Sort.by(dir, field));
     }
 
 }

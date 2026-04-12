@@ -12,6 +12,7 @@ public interface OrderMapper {
     @Mapping(source = "employee.name", target = "employeeName")
     @Mapping(source = "client.id", target = "clientId")
     @Mapping(source = "client.name", target = "clientName")
+    @Mapping(source = "orderRowSet", target = "orderRows")
     @Mapping(target = "amount", ignore = true)
     OrderDTO toDto(Orders order);
 
@@ -24,7 +25,7 @@ public interface OrderMapper {
 
         dto.setAmount(
                 order.getOrderRowSet().stream()
-                        .map(OrderRow::getAmount)
+                .map(row -> row.getAmount().multiply(BigDecimal.valueOf(row.getNumber())))
                         .reduce(BigDecimal.ZERO, BigDecimal::add)
         );
     }

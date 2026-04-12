@@ -5,6 +5,7 @@ import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderRowDTO;
 import com.epam.rd.autocode.assessment.appliances.exception.NotFoundException;
+import com.epam.rd.autocode.assessment.appliances.exception.PermissionDenied;
 import com.epam.rd.autocode.assessment.appliances.mapper.OrderMapper;
 import com.epam.rd.autocode.assessment.appliances.mapper.OrderRowMapper;
 import com.epam.rd.autocode.assessment.appliances.model.*;
@@ -12,6 +13,10 @@ import com.epam.rd.autocode.assessment.appliances.repository.*;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -66,7 +71,7 @@ public class OrderServiceImpl implements OrderService {
     @Loggable
     @Transactional
     @Override
-    public void updateOrderItem(OrderRowDTO orderRow) {
+    public void updateOrderItem(OrderRowDTO orderRow, Long orderId) {
         OrderRow existing = applianceInOrderRepository.findById(orderRow.getId())
                 .orElseThrow(() -> new NotFoundException("orderitem.notfound"));
 
@@ -77,22 +82,25 @@ public class OrderServiceImpl implements OrderService {
         existing.setNumber(orderRow.getNumber());
         existing.setAmount(orderRow.getAmount());
 
-        applianceInOrderRepository.save(existing);
+//        Orders order = ordersRepository.findById(orderId)
+//                .orElseThrow(() -> new NotFoundException("order.notfound"));
+//
+//        order.getOrderRowSet().
+//        ordersRepository.save(order);
     }
 
     @Loggable
     @Transactional
     @Override
-    public void removeApplianceFromOrder(OrderDTO order, OrderRowDTO orderRow) {
-        if (orderRow.getId() == null) {
-            throw new NotFoundException("orderitem.notfound");
-        }
-        if (!applianceInOrderRepository.existsById(orderRow.getId())) {
-            throw new NotFoundException("order.notfound.by.id", order.getId());
-        }
+    public void removeApplianceFromOrder(Long orderId, Long orderRowId) {
+        Orders order = ordersRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("order.notfound"));
 
-        order.getOrderRows().remove(orderRow);
-        updateOrder(order);
+        order.getOrderRowSet().removeIf(row ->
+                row.getId() != null && row.getId().equals(orderRowId)
+        );
+
+        ordersRepository.save(order);
     }
 
     @Loggable
@@ -165,62 +173,67 @@ public class OrderServiceImpl implements OrderService {
     @Loggable
     @Transactional
     @Override
-    public void cancelOrder(OrderDTO order) {
-        if (order.getId() == null) {
-            throw new NotFoundException("order.notfound");
-        }
-        if (!ordersRepository.existsById(order.getId())) {
-            throw new NotFoundException("order.notfound.by.id", order.getId());
-        }
+    public void cancelOrder(OrderDTO orderDTO) {
+        Orders order = ordersRepository.findById(orderDTO.getId())
+                .orElseThrow(() -> new NotFoundException("order.notfound"));
 
-        deleteAllOrderRow(order.getOrderRows(), order);
-        ordersRepository.deleteById(order.getId());
+        order.getOrderRowSet().clear();
+
+        ordersRepository.delete(order);
     }
 
     @Loggable
     @Override
     public OrderDTO getOrderById(Long id) {
-        return orderMapper.toDto(ordersRepository.findById(id).orElseThrow(() -> new NotFoundException("order.notfound")));
+        return orderMapper.toDto(ordersRepository.findByIdWithRows(id).orElseThrow(() -> new NotFoundException("order.notfound")));
     }
 
     @Loggable
     @Override
-    public List<OrderDTO> getOrdersByClientEmail(String email) {
+    public List<OrderDTO> getOrdersByClientEmail(String email, int page, int size, String sort) {
         ClientDTO client = clientService.getClientByEmail(email);
-        return getAllByClient(client);
+        return getAllByClient(client, page, size, sort);
     }
 
     @Loggable
     @Override
-    public List<OrderDTO> getAllByClient(ClientDTO client) {
+    public List<OrderDTO> getAllByClient(ClientDTO client, int page, int size, String sort) {
         Client clientRep = clientRepository.findById(client.getId())
                 .orElseThrow(() -> new NotFoundException("client.notfound"));
 
-        return ordersRepository.findAllByClient(clientRep).stream()
+        return ordersRepository.findAllByClient(clientRep, buildPageable(page, size, sort)).stream()
                 .map(orderMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Loggable
     @Override
-    public List<OrderDTO> getPendingOrders() {
-        return ordersRepository.findAllByApprovedFalse().stream()
+    public List<OrderDTO> getPendingOrders(int page, int size, String sort) {
+        return ordersRepository.findAllByApprovedFalse(buildPageable(page, size, sort)).stream()
                 .map(orderMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Loggable
     @Override
-    public List<OrderDTO> getAllByEmployeeIdAndApprovedFalse(Long employeeId) {
-        return ordersRepository.finAllByEmployeeIdAndApprovedFalse(employeeId).stream()
+    public List<OrderDTO> getAllByEmployeeIdAndApprovedFalse(Long employeeId, int page, int size, String sort) {
+        return ordersRepository.finAllByEmployeeIdAndApprovedFalse(employeeId, buildPageable(page, size, sort)).stream()
                 .map(orderMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Loggable
     @Override
-    public List<OrderDTO> getAllByClientIdWithRows(Long clientId) {
-        return ordersRepository.findAllByClientIdWithRows(clientId).stream()
+    public List<OrderDTO> getAllByClientIdWithRows(Long clientId, int page, int size, String sort) {
+        return ordersRepository.findAllByClientIdWithRows(clientId, buildPageable(page, size, sort)).stream()
+                .map(orderMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Loggable
+    @Override
+    public List<OrderDTO> getAllByClientIdApprovedFalse(Long clientId, int page, int size, String sort) {
+        return ordersRepository.finAllByClientIdAndApprovedFalse(clientId, buildPageable(page, size, sort)).stream()
                 .map(orderMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -236,12 +249,12 @@ public class OrderServiceImpl implements OrderService {
     @Loggable
     @Transactional
     @Override
-    public void approveOrder(OrderDTO order){//, Employee employee) {
-//        if(!order.getEmployee().equals(employee)){
-//            throw new PermissionDenied("The order does not apply to the employee");
-//        }
+    public void approveOrder(Long orderId, Long employeeId) {
+        Orders order = ordersRepository.findById(orderId).orElseThrow(() -> new NotFoundException("order.notfound"));
+        if(order.getEmployee()!=null && !order.getEmployee().getId().equals(employeeId)){
+            throw new PermissionDenied("access.denied");
+        }
         order.setApproved(true);
-        updateOrder(order);
     }
 
     @Loggable
@@ -256,10 +269,26 @@ public class OrderServiceImpl implements OrderService {
 
     @Loggable
     @Override
-    public List<OrderDTO> getAllOrders() {
-        return ordersRepository.findAll().stream()
-                .map(orderMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<OrderDTO> getAllOrders(int page, int size, String sort, Long userId, String filter) {
+        return switch (filter) {
+            case "my" -> ordersRepository.findAllByEmployee(
+                    employeeRepository.findById(userId).orElseThrow(() -> new NotFoundException("employee.notfound")),
+                    buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+            case "not-approved" -> ordersRepository.findAllByApprovedFalse(buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+            case "unassigned" -> ordersRepository.findByEmployeeIsNull(buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+            case "my-unapproved" -> ordersRepository.finAllByEmployeeIdAndApprovedFalse(userId, buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+            case "my-cl" -> ordersRepository.findAllByClient(
+                            clientRepository.findById(userId).orElseThrow(() -> new NotFoundException("client.notfound")),
+                            buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+
+            default -> ordersRepository.findAll(buildPageable(page, size, sort))
+                    .map(orderMapper::toDto);
+        };
     }
 
     @Loggable
@@ -282,6 +311,84 @@ public class OrderServiceImpl implements OrderService {
         );
 
         return row;
+    }
+
+    @Loggable
+    @Transactional
+    @Override
+    public void addToCart(Long clientId, Long applianceId) {
+
+        Orders order = ordersRepository
+                .findByClientIdAndPaidFalse(clientId)
+                .orElseGet(() -> createNewOrder(clientId));
+
+        Optional<OrderRow> existingRow =
+                applianceInOrderRepository.findByOrderIdAndApplianceId(order.getId(), applianceId);
+
+        if (existingRow.isPresent()) {
+            OrderRow row = existingRow.get();
+            row.setNumber(row.getNumber() + 1);
+
+        } else {
+            Appliance appliance = applianceRepository.findById(applianceId)
+                    .orElseThrow();
+
+            OrderRow newRow = OrderRow.builder()
+                    .order(order)
+                    .appliance(appliance)
+                    .number(1L)
+                    .amount(appliance.getPrice())
+                    .build();
+
+            order.getOrderRowSet().add(newRow);
+        }
+
+        ordersRepository.save(order);
+    }
+
+    @Loggable
+    @Transactional
+    @Override
+    public void buyOrder(Long id) {
+        Orders order = ordersRepository.findById(id).orElseThrow(() -> new NotFoundException("order.notfound"));
+        order.setPaid(true);
+        ordersRepository.save(order);
+    }
+
+    @Loggable
+    @Transactional
+    @Override
+    public void takeOrder(Long orderId, Long employeeId) {
+        Orders order = ordersRepository.findById(orderId).orElseThrow(() -> new NotFoundException("order.notfound"));
+        Employee employee = employeeRepository.findById(employeeId).orElseThrow(() -> new NotFoundException("employee.notfound"));
+        order.setEmployee(employee);
+    }
+
+    private Orders createNewOrder(Long clientId) {
+
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow();
+
+        Orders order = Orders.builder()
+                .client(client)
+                .approved(false)
+                .paid(false)
+                .orderRowSet(new HashSet<>())
+                .build();
+
+        return ordersRepository.save(order);
+    }
+
+    private Pageable buildPageable(int page, int size, String sort) {
+        String[] parts = sort.split(",");
+        String field = parts[0];
+        String direction = parts.length > 1 ? parts[1] : "asc";
+
+        Sort.Direction dir = direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        return PageRequest.of(page, size, Sort.by(dir, field));
     }
 
 }
