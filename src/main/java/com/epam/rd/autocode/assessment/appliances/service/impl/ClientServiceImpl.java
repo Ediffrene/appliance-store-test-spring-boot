@@ -17,8 +17,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.stream.Collectors;
-
 @Service
 public class ClientServiceImpl implements ClientService {
 
@@ -73,18 +71,6 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public ClientDTO getClientById(Long id) {
         return clientMapper.toDto(clientRepository.findById(id).orElseThrow(() -> new NotFoundException("client.notfound")));
-    }
-
-    @Loggable
-    @Override
-    public ClientDTO getClientByEmail(String email) {
-        return clientMapper.toDto(clientRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("client.notfound.by.email", email)));
-    }
-
-    @Loggable
-    @Override
-    public boolean existClient(Long id) {
-        return clientRepository.existsById(id);
     }
 
     @Loggable

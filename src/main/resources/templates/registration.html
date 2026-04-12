@@ -28,8 +28,6 @@
                                        class="form-control"
                                        required/>
                             </div>
-
-                            <!-- EMAIL -->
                             <div class="mb-3">
                                 <label class="form-label"
                                        th:text="#{object.user.email}">
@@ -41,8 +39,6 @@
                                        class="form-control"
                                        required/>
                             </div>
-
-                            <!-- PASSWORD -->
                             <div class="mb-3">
                                 <label class="form-label"
                                        th:text="#{object.user.password}">
@@ -54,8 +50,6 @@
                                        class="form-control"
                                        required/>
                             </div>
-
-                            <!-- CONFIRM PASSWORD -->
                             <div class="mb-3">
                                 <label class="form-label"
                                        th:text="#{object.user.confirmpassword}">
@@ -67,8 +61,6 @@
                                        class="form-control"
                                        required/>
                             </div>
-
-                            <!-- CARD -->
                             <div class="mb-3">
                                 <label class="form-label"
                                        th:text="#{object.client.card}">
@@ -80,8 +72,6 @@
                                        class="form-control"
                                        required/>
                             </div>
-
-                            <!-- ERRORS -->
                             <div class="text-danger"
                                  th:if="${passwordError}"
                                  th:text="${passwordError}"></div>
@@ -94,7 +84,6 @@
                                  th:if="${cardError}"
                                  th:text="${cardError}"></div>
 
-                            <!-- BUTTONS -->
                             <div class="d-grid gap-2 mt-3">
 
                                 <button type="submit"

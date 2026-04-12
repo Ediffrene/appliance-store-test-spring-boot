@@ -7,7 +7,6 @@ import java.util.Collection;
 
 public class CustomUserDetails implements UserDetails {
 
-    private final Long id;
     private final String username;
     private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
@@ -15,13 +14,11 @@ public class CustomUserDetails implements UserDetails {
     private final Long clientId;
     private final Long employeeId;
 
-    public CustomUserDetails(Long id,
-                             String username,
+    public CustomUserDetails(String username,
                              String password,
                              Collection<? extends GrantedAuthority> authorities,
                              Long clientId,
                              Long employeeId) {
-        this.id = id;
         this.username = username;
         this.password = password;
         this.authorities = authorities;

@@ -20,8 +20,4 @@ public class AuthService {
         log.warn("Failed login attempt for user '{}'", username);
     }
 
-    @Loggable
-    public void changePassword(String username) {
-        log.info("User '{}' changed password", username);
-    }
 }

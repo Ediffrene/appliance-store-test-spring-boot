@@ -17,9 +17,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 @Service
 public class ApplianceServiceImpl implements ApplianceService {
 
@@ -119,14 +116,6 @@ public class ApplianceServiceImpl implements ApplianceService {
     public Page<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer, int page, int size, String sort) {
         return applianceRepository.findAllByManufacturer(manufacturerMapper.toEntity(manufacturer), buildPageable(page, size, sort))
                 .map(applianceMapper::toDto);
-    }
-
-    @Loggable
-    @Override
-    public List<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer) {
-        return applianceRepository.findAllByManufacturer(manufacturerMapper.toEntity(manufacturer)).stream()
-                .map(applianceMapper::toDto)
-                .collect(Collectors.toList());
     }
 
     @Loggable

@@ -1,6 +1,5 @@
 package com.epam.rd.autocode.assessment.appliances.dto;
 
-import com.epam.rd.autocode.assessment.appliances.model.Orders;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

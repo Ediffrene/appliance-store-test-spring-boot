@@ -9,8 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
 @Repository
 public interface ApplianceRepository extends JpaRepository<Appliance, Long> {
 
@@ -18,7 +16,6 @@ public interface ApplianceRepository extends JpaRepository<Appliance, Long> {
     Page<Appliance> findAllByCategory(Category category, Pageable page);
     Page<Appliance> findAllByPowerType(PowerType powerType, Pageable page);
     Page<Appliance> findAllByManufacturer(Manufacturer manufacturer, Pageable page);
-    List<Appliance> findAllByManufacturer(Manufacturer manufacturer);
     Page<Appliance> findByNameContainingIgnoreCase(String partOfName, Pageable page);
 
 }

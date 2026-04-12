@@ -6,10 +6,7 @@ import com.epam.rd.autocode.assessment.appliances.dto.ManufacturerDTO;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import org.springframework.data.domain.Page;
 
-import java.util.List;
-
 public interface ApplianceService {
-
     void addAppliance(ApplianceDTO appliance);
     void updateApplianceDetails(ApplianceDTO appliance);
     void removeAppliance(ApplianceDTO appliance);
@@ -20,6 +17,4 @@ public interface ApplianceService {
     Page<ApplianceDTO> searchByPowerType(PowerType powerType, int page, int size, String sort);
     Page<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer, int page, int size, String sort);
     Page<ApplianceDTO> searchByNamePart(String partOfName, int page, int size, String sort);
-    List<ApplianceDTO> searchByManufacturer(ManufacturerDTO manufacturer);
-
 }

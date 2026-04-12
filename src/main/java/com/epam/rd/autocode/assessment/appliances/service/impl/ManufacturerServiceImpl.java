@@ -22,12 +22,10 @@ import java.util.stream.Collectors;
 public class ManufacturerServiceImpl implements ManufacturerService {
 
     private final ManufacturerRepository manufacturerRepository;
-    private final ApplianceService applianceService;
     private final ManufacturerMapper manufacturerMapper;
 
-    public ManufacturerServiceImpl(ManufacturerRepository manufacturerRepository, ApplianceService applianceService, ManufacturerMapper manufacturerMapper) {
+    public ManufacturerServiceImpl(ManufacturerRepository manufacturerRepository, ManufacturerMapper manufacturerMapper) {
         this.manufacturerRepository = manufacturerRepository;
-        this.applianceService = applianceService;
         this.manufacturerMapper = manufacturerMapper;
     }
 
@@ -81,12 +79,6 @@ public class ManufacturerServiceImpl implements ManufacturerService {
         return manufacturerRepository.findAll().stream()
                 .map(manufacturerMapper::toDto)
                 .collect(Collectors.toList());
-    }
-
-    @Loggable
-    @Override
-    public boolean hasAppliances(ManufacturerDTO manufacturer) {
-        return !applianceService.searchByManufacturer(manufacturer).isEmpty();
     }
 
     private Pageable buildPageable(int page, int size, String sort) {

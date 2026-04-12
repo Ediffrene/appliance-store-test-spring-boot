@@ -35,7 +35,6 @@ public class CustomUserDetailsService implements UserDetailsService {
             Client client = clientOpt.get();
 
             return new CustomUserDetails(
-                    client.getId(),
                     client.getEmail(),
                     client.getPassword(),
                     List.of(new SimpleGrantedAuthority("ROLE_CL")),
@@ -56,7 +55,6 @@ public class CustomUserDetailsService implements UserDetailsService {
             }
 
             return new CustomUserDetails(
-                    emp.getId(),
                     emp.getEmail(),
                     emp.getPassword(),
                     roles,
