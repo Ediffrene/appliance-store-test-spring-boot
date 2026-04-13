@@ -1,28 +1,21 @@
 spring:
-  datasource:
-    url: jdbc:h2:mem:store
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: password
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     show-sql: true
     hibernate:
       ddl-auto: update
     defer-datasource-initialization: true
-  h2:
-    console:
-      enabled: true
-  sql:
-    init:
-      data-locations: classpath:manufacturer.sql, classpath:client.sql, classpath:employee.sql, classpath:appliance.sql
+
   mvc:
     throw-exception-if-no-handler-found: true
+
   messages:
     encoding: UTF-8
 
+  profiles:
+    active: test
+#    active: prod
+
 server:
-  port: 8080
   error:
     include-stacktrace: never
     include-message: never
