@@ -1,11 +1,13 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.aspect.Loggable;
 import com.epam.rd.autocode.assessment.appliances.config.CustomUserDetails;
 import com.epam.rd.autocode.assessment.appliances.config.CustomUserDetailsService;
 import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.dto.LoginRequest;
 import com.epam.rd.autocode.assessment.appliances.security.JwtService;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
+import com.epam.rd.autocode.assessment.appliances.service.OrderService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,8 +16,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,15 +31,17 @@ import java.util.Map;
 @RequestMapping("/auth")
 public class AuthController {
 
+    private final OrderService orderService;
     private final ClientService clientService;
     private final AuthenticationManager authManager;
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
     private final MessageSource messageSource;
 
-    public AuthController(ClientService clientService, AuthenticationManager authManager,
+    public AuthController(OrderService orderService, ClientService clientService, AuthenticationManager authManager,
                           JwtService jwtService,
                           CustomUserDetailsService userDetailsService, MessageSource messageSource) {
+        this.orderService = orderService;
         this.clientService = clientService;
         this.authManager = authManager;
         this.jwtService = jwtService;
@@ -194,6 +200,25 @@ public class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
 
         return ResponseEntity.ok("OK");
+    }
+
+    @Secured("ROLE_CL")
+    @PostMapping("/add/{applianceId}")
+    @ResponseBody
+    public ResponseEntity<Void> addToCart(@PathVariable Long applianceId) {
+
+        Long clientId = getCurrentClientId();
+
+        orderService.addToCart(clientId, applianceId);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @Loggable
+    private Long getCurrentClientId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
+        return user.getClientId();
     }
 
     private void addCookie(HttpServletResponse response,

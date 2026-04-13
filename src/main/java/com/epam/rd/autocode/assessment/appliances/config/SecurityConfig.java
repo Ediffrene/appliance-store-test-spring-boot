@@ -33,7 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/css/**", "/", "/favicon.ico", "/login", "/register", "/appliances", "/appliances/search/**", "/images/**", "/error/**", "/clients/*/edit", "/clients/reg-client").permitAll()
                         .requestMatchers("/employees/**").hasRole("AD")
                         .requestMatchers("/clients/**", "/orders/*/approved", "/manufacturers/**", "/appliances/**").hasAnyRole("AD", "EM")
-                        .requestMatchers("/orders/add/**").hasRole("CL")
+                        .requestMatchers("/auth/add/**").hasRole("CL")
                         .requestMatchers("/orders/**").hasAnyRole("AD", "EM", "CL")
                         .anyRequest().authenticated()
                 )

@@ -8,10 +8,8 @@ import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -115,16 +113,6 @@ public class OrdersController {
 
     @Loggable
     @Secured("ROLE_CL")
-    @PostMapping("/add/{applianceId}")
-    public String addToCart(@PathVariable Long applianceId) {
-        Long clientId = getCurrentClientId();
-        orderService.addToCart(clientId, applianceId);
-
-        return "redirect:/appliances";
-    }
-
-    @Loggable
-    @Secured("ROLE_CL")
     @PostMapping("/{id}/buy")
     public String buyOrder(@PathVariable Long id) {
         orderService.buyOrder(id);
@@ -163,13 +151,6 @@ public class OrdersController {
         orderService.removeApplianceFromOrder(orderId, rowId);
 
         return "redirect:/orders/" + orderId + "?mode=edit";
-    }
-
-    @Loggable
-    private Long getCurrentClientId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
-        return user.getClientId();
     }
 
     @Loggable
