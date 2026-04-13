@@ -58,16 +58,24 @@
                         <span class="navbar-text text-white me-2">
                             <span sec:authentication="name"></span>
                         </span>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="btn btn-danger btn-sm" th:text="#{logout.title}">
-                                Logout
-                            </button>
-                        </form>
+                        <button class="btn btn-danger btn-sm" th:text="#{logout.title}" onclick="logout()">
+                            Logout
+                        </button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
+    <script>
+        async function logout() {
+            await fetch("/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            window.location.href = "/login?logout";
+        }
+    </script>
 </div>
 </body>
 </html>

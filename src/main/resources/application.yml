@@ -27,3 +27,6 @@ server:
     include-stacktrace: never
     include-message: never
     include-binding-errors: never
+
+jwt:
+  secret: 3duhBN/hVcGrTkfBVwfrtdpGfbOm4EmJnoiJD0MDDU4=

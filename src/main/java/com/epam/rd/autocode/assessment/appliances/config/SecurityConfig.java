@@ -1,20 +1,20 @@
 package com.epam.rd.autocode.assessment.appliances.config;
 
-import com.epam.rd.autocode.assessment.appliances.service.AuthService;
+import com.epam.rd.autocode.assessment.appliances.security.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
-import org.springframework.security.web.savedrequest.RequestCache;
-
-import java.util.stream.Collectors;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -22,88 +22,41 @@ import java.util.stream.Collectors;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, AuthService authService) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
                 .anonymous(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**", "/", "/favicon.ico", "/register", "/appliances/**", "/images/**", "/error/**", "/clients/*/edit", "/clients/reg-client").permitAll()
+                        .requestMatchers("/auth/**", "/css/**", "/", "/favicon.ico", "/login", "/register", "/appliances", "/appliances/search/**", "/images/**", "/error/**", "/clients/*/edit", "/clients/reg-client").permitAll()
                         .requestMatchers("/employees/**").hasRole("AD")
-                        .requestMatchers("/clients/**", "/orders/*/approved", "/manufacturers/**").hasAnyRole("AD", "EM")
+                        .requestMatchers("/clients/**", "/orders/*/approved", "/manufacturers/**", "/appliances/**").hasAnyRole("AD", "EM")
                         .requestMatchers("/orders/add/**").hasRole("CL")
                         .requestMatchers("/orders/**").hasAnyRole("AD", "EM", "CL")
                         .anyRequest().authenticated()
                 )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .successHandler((request, response, authentication) -> {
-                            String username = authentication.getName();
-                            String roles = authentication.getAuthorities()
-                                    .stream()
-                                    .map(GrantedAuthority::getAuthority)
-                                    .collect(Collectors.joining(", "));
-                            authService.loginSuccess(username, roles);
-                            response.sendRedirect("/");
-                        })
-                        .failureHandler((request, response, exception) -> {
-                            String username = request.getParameter("username");
-                            authService.loginFailed(username);
-                            response.sendRedirect("/login?error");
-                        })
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
-                        .permitAll()
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                )
-                .requestCache(cache -> cache.requestCache(requestCache()))
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(ex -> ex
-                        .accessDeniedHandler((request, response, exception) -> {
-                            response.sendRedirect("/error/403");
-                        })
                         .authenticationEntryPoint((request, response, exception) -> {
                             response.sendRedirect("/login");
                         })
+                        .accessDeniedHandler((request, response, exception) -> {
+                            response.sendRedirect("/error/403");
+                        })
                 );
-
         return http.build();
     }
 
-//    @Bean
-//    public UserDetailsService userDetailsService() {
-//        UserDetails admin = User.withUsername("admin")
-//                .password(passwordEncoder().encode("admin"))
-//                .roles("AD")
-//                .build();
-//
-//        UserDetails employee = User.withUsername("employee")
-//                .password(passwordEncoder().encode("1234"))
-//                .roles("EM")
-//                .build();
-//
-//        UserDetails client = User.withUsername("client")
-//                .password(passwordEncoder().encode("4321"))
-//                .roles("CL")
-//                .build();
-//
-//        return new InMemoryUserDetailsManager(admin, employee, client);
-//    }
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public RequestCache requestCache() {
-        HttpSessionRequestCache cache = new HttpSessionRequestCache();
-        cache.setRequestMatcher(request ->
-                !request.getRequestURI().contains(".well-known")
-        );
-        return cache;
     }
 
 }

@@ -12,7 +12,7 @@
                             Login
                         </h3>
 
-                        <div th:if="${param.error}" class="alert alert-danger text-center">
+                        <div id="errorBox" class="alert alert-danger text-center d-none">
                             <span th:text="#{login.error}">
                                 Invalid username or password
                             </span>
@@ -24,56 +24,67 @@
                             </span>
                         </div>
 
-                        <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" th:text="#{login.username}">
+                                Username
+                            </label>
+                            <input type="text" id="username" class="form-control"/>
+                        </div>
 
-                            <div class="mb-3">
-                                <label class="form-label" th:text="#{login.username}">
-                                    Username
-                                </label>
+                        <div class="mb-3">
+                            <label class="form-label" th:text="#{login.password}">
+                                Password
+                            </label>
+                            <input type="password" id="password" class="form-control"/>
+                        </div>
 
-                                <input type="text"
-                                       name="username"
-                                       class="form-control"
-                                       th:value="${param.username}" />
-                            </div>
+                        <div class="d-grid gap-2">
 
-                            <div class="mb-3">
-                                <label class="form-label" th:text="#{login.password}">
-                                    Password
-                                </label>
+                            <button type="button" class="btn btn-primary" th:text="#{login.submit}" onclick="login()">
+                                Login
+                            </button>
 
-                                <input type="password"
-                                       name="password"
-                                       class="form-control" />
-                            </div>
+                            <a class="btn btn-outline-secondary" th:text="#{login.register}" th:href="@{/register}">
+                                Register
+                            </a>
 
-                            <div class="d-grid gap-2">
-                                <button type="submit"
-                                        class="btn btn-primary"
-                                        th:text="#{login.submit}">
-                                    Login
-                                </button>
+                            <a class="btn btn-link text-center" th:text="#{login.home}" th:href="@{/}">
+                                Home
+                            </a>
 
-                                <a class="btn btn-outline-secondary"
-                                   th:href="@{/register}"
-                                   th:text="#{login.register}">
-                                    Register
-                                </a>
-
-                                <a class="btn btn-link text-center"
-                                   th:href="@{/}"
-                                   th:text="#{login.home}">
-                                    Home
-                                </a>
-                            </div>
-
-                        </form>
+                        </div>
 
                     </div>
                 </div>
             </div>
         </div>
+        <script>
+            async function login() {
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
 
+                const response = await fetch("/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: username,
+                        password: password
+                    })
+                });
+
+                if (response.ok) {
+                    window.location.href = "/";
+                } else {
+                    const errorText = await response.text();
+                    const box = document.getElementById("errorBox");
+                    box.innerText = errorText;
+                    box.classList.remove("d-none");
+                }
+            }
+        </script>
     </div>
 </th:block>
 </html>
