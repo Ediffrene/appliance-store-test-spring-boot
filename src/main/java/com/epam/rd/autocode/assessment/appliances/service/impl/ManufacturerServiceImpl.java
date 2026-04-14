@@ -6,7 +6,6 @@ import com.epam.rd.autocode.assessment.appliances.exception.NotFoundException;
 import com.epam.rd.autocode.assessment.appliances.mapper.ManufacturerMapper;
 import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
 import com.epam.rd.autocode.assessment.appliances.repository.ManufacturerRepository;
-import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ManufacturerService;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
